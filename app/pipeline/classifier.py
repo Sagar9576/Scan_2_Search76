@@ -18,11 +18,13 @@ def _detect_currency(text: str) -> str:
     if not text:
         return "USD"
     t = text.upper()
-    if "₹" in text or "INR" in t or "RS." in t or "RS " in t:
+    if "$" in text or re.search(r"\bUSD\b", t):
+        return "USD"
+    if "₹" in text or re.search(r"\b(?:INR|RS)\b", t) or "RS." in t:
         return "INR"
-    if "EUR" in t or "€" in text:
+    if "€" in text or re.search(r"\bEUR\b", t):
         return "EUR"
-    if "GBP" in t or "£" in text:
+    if "£" in text or re.search(r"\bGBP\b", t):
         return "GBP"
     return "USD"
 

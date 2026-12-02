@@ -1,167 +1,103 @@
-﻿# 📄 Intelligent Multi-Modal Document Processing & Hybrid Search Pipeline
+﻿# 🛡️ Doc Trust AI — Intelligent Document Restoration, Reconciliation & Grounded Chat
 
-An end-to-end production document intelligence system designed for automated ingestion, computer-vision preprocessing, layout detection, table extraction, OCR, **novel Reliability Analysis with adaptive re-processing**, vector database indexing, and semantic hybrid search.
+An end-to-end, local-first document intelligence platform that restores blurry or degraded scans, extracts structured tables and key-value fields with source coordinates, reconciles Purchase Orders / Invoices / Receipts across vendors, flags duplicate or arithmetic exceptions for human review, and answers questions in simple everyday language with exact page citations.
 
 ---
 
-## 🏛️ Architecture Pipeline
+## ✨ Platform Showcase
+
+### 1. Clean Upload Workspace (`PDF`, `PNG/JPG`, `CSV`, `XLSX`)
+Spacious drag-and-drop workspace with magic-byte upload screening, collapsible privacy retention & quality options, and instant sample workflows.
+
+![Upload Workspace](docs/screenshots/01_upload_workspace.png)
+
+### 2. Side-by-Side Restoration & Comparison (`Before / After`, `Interactive Slider`)
+Automatically inspects page quality via `DocumentAIRouter` and executes **3-iteration progressive optical clearing** (deskew, 2D Wiener de-blurring, Sigmoid contrast, crack-only stroke repair, and scale-aware despeckling) before extraction on degraded scans—while keeping crisp digital PDFs lossless. Exports Searchable Clean PDF, Excel (`.xlsx`), CSV, JSON, and Markdown via a single **Download ▾** menu.
+
+![Before and After Document Restoration](docs/screenshots/02_before_after_output.png)
+
+### 3. Sequentially Ordered Structured Tables & Field Locate
+Extracts structured tables cleanly without empty-box noise or scrambled headers, with click-to-highlight source bounding boxes and one-click Markdown / Excel export.
+
+![Extracted Structured Tables](docs/screenshots/03_extracted_tables.png)
+
+### 4. Plain-Language Document Chat with Source Proof
+Conversational Q&A over authorised workspace documents that handles everyday phrasing, OCR spelling variations, summaries, deterministic vendor balance math, prompt-injection sanitization, and explicit *"Answer not found"* refusal when evidence is absent.
+
+![Document Chat Interface](docs/screenshots/04_document_chat.png)
+
+### 5. Cross-Document Reconciliation, Vendor Ledger & Version Diff
+Links Purchase Orders, Invoices, and Payment Receipts across a tenant workspace, computes deterministic vendor balances, flags **Possible Duplicates** and **Arithmetic / PO Mismatches** for human review, and exports a 3-sheet Excel Reconciliation Workbook.
+
+![Cross-Document Reconciliation and Vendor Ledger](docs/screenshots/05_reconcile_ledger.png)
+
+---
+
+## 🏛️ Architecture & Differentiators
 
 ```
-PDF / IMAGE
-     │
-     ▼
-  PyMuPDF (High-DPI Page Rendering & Native Coordinates)
-     │
-     ▼
- OpenCV Preprocessing (Deskew, Denoise, CLAHE, Adaptive Binarization)
-     │
-     ▼
- YOLO / Layout Region Detection (TEXT, TABLE, IMAGE, HEADER, FOOTER)
-     │
-┌─────────────┼─────────────┐
-▼             ▼             ▼
-TEXT        TABLE         IMAGE
-│             │             │
-▼             ▼             ▼
-PaddleOCR  Table Transformer Image Asset
-│             │             & Metadata
-▼             ▼
-Text+BBoxes Rows/Cols/Cells
-│             │
-└──────┬──────┘
-       ▼
- Key-Value & Table Extraction
-       │
-       ▼
-┌────────────────────────────────────────────────────────┐
-│               Reliability Analyzer                     │
-│                 (YOUR RESEARCH)                        │
-│                                                        │
-│ Multi-Factor Scoring:                                  │
-│ - OCR Token Confidence Metric                          │
-│ - Table Structural Integrity (Grid & Cell Continuity)  │
-│ - Layout Geometry & Overlap Monotonicity               │
-│ - Image Quality (Laplacian Sharpness, Contrast)        │
-│ - Key-Value Semantic Completeness                      │
-└──────────────────────────┬─────────────────────────────┘
-                           │
-             ┌─────────────┴─────────────┐
-             ▼                           ▼
-        Reliable                     Uncertain
-   (Score >= Threshold)         (Score < Threshold)
-             │                           │
-             │                    Re-Processing Loop
-             │                    (Adaptive Filtering,
-             │                     Sharpening, CLAHE,
-             │                     Re-OCR / Table Retry)
-             │                           │
-             └─────────────┬─────────────┘
-                           ▼
-                    Structured Data
-              (JSON / Markdown / Tables)
-                           │
-             ┌─────────────┴─────────────┐
-             ▼                           ▼
-        PostgreSQL /             Sentence Transformer
-          SQLite                         │
-      (Relational &                      ▼
-      Audit Trail)                     FAISS
-                                  (Dense Embeddings)
-                                         │
-                                         ▼
-                                 Semantic / Hybrid
-                                      Search
-                                 (FAISS + BM25 + RRF)
-                                         │
-                                         ▼
-                                      FastAPI
-                              (REST API + Modern UI)
+Upload (PDF / Image / CSV / XLSX)
+  │  └─ Magic-byte, OOXML, PDF active-dictionary & malware screening + Quarantine
+  ▼
+Inspect & Route (DocumentAIRouter)
+  ├─ Crisp Digital PDF ──────► PyMuPDF Native Text & Tables (lossless)
+  ├─ Clean Image Scan ───────► 1-Pass Optical Clear ──► RapidOCR (PP-OCR ONNX)
+  └─ Blurry / Noisy Scan ────► 3-Iteration Clear (Deskew → Wiener + Sigmoid → Despeckle) ──► RapidOCR + Cross-Check
+  ▼
+Normalize, Classify & Validate
+  ├─ DocumentClassifier (Invoice, Purchase Order, Receipt, Delivery Note, Ledger, Form)
+  ├─ DocumentValidator (Subtotal + Tax = Total, GSTIN / PAN / IFSC / Email formats)
+  └─ 5-Factor Reliability Scoring + Human Review Routing
+  ▼
+Intelligence, Reconciliation & Exports
+  ├─ SQLite / PostgreSQL Relational Store + Alembic Migrations
+  ├─ Hybrid Search (FAISS 384-d + BM25 + RRF, strictly tenant-filtered)
+  ├─ Cross-Document Reconciliation (PO ↔ Invoice ↔ Receipt + Possible Duplicate Detection)
+  └─ Searchable PDF, Excel (.xlsx), Reconciliation Report, CSV, JSON, Markdown, PII Redaction
 ```
 
 ---
 
-## 🔬 Core Research: Multi-Factor Reliability Analyzer & Re-Processing Loop
+## 🚀 Quick Start
 
-The system features a research-grade uncertainty quantification engine that calculates a composite reliability index $R \in [0.0, 1.0]$ across 5 orthogonal dimensions:
-
-$$R = w_1 S_{\text{ocr}} + w_2 S_{\text{table}} + w_3 S_{\text{layout}} + w_4 S_{\text{visual}} + w_5 S_{\text{kv}}$$
-
-1. **OCR Token Confidence ($S_{\text{ocr}}$)**:
-   $$\mu_{\text{conf}} \cdot (1 - \text{low\_conf\_ratio})^{0.5} \cdot (1 - \text{noise\_ratio})$$
-   Measures token-level confidence and penalizes clusters of OCR errors or character noise.
-
-2. **Table Structural Integrity ($S_{\text{table}}$)**:
-   Measures grid continuity, row/column alignment regularity, header presence, and filled cell ratio.
-
-3. **Layout Monotonicity & Coherence ($S_{\text{layout}}$)**:
-   Calculates Intersection-over-Union (IoU) between bounding boxes to penalize unexpected overlaps and enforce reading flow.
-
-4. **Visual Quality Index ($S_{\text{visual}}$)**:
-   $$\min(1.0, \frac{\text{Var}(\text{Laplacian})}{80.0}) \times 0.45 + \min(1.0, \frac{\sigma_{\text{contrast}}}{45.0}) \times 0.35 + e^{-|\theta_{\text{skew}}| / 5.0} \times 0.20$$
-   Quantifies blur/defocus, illumination variance, and page skew.
-
-5. **Key-Value Completeness ($S_{\text{kv}}$)**:
-   Validates spatial proximity alignment and regex pattern validity for resolved entity pairs.
-
-### Adaptive Re-Processing Feedback Loop
-When $R < \tau_{\text{threshold}}$ (default `0.75`), the document is gated into the automated **Re-Processing Loop**:
-- Blur flagged $\rightarrow$ Applies Unsharp Mask sharpening kernel $(3 \times 3, \text{weight } 1.6)$.
-- Low contrast flagged $\rightarrow$ Applies multi-tile CLAHE histogram equalization.
-- Skew flagged $\rightarrow$ Executes secondary fine-angle Hough transform rotation.
-- Table grid irregularity $\rightarrow$ Morphological line dilation re-extraction.
-- Re-scores quality and commits audit trail.
-
----
-
-## 🚀 Quick Start Guide
-
-### 1. Installation
-
+### 1. Install Dependencies
 ```bash
-# Clone or unzip repository
-cd intelligent-doc-pipeline
-
-# Install dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Run Application
-
+### 2. Run Locally
 ```bash
-# Launch FastAPI server
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+Open:
+- **Web App**: http://127.0.0.1:8000
+- **API Docs (Swagger)**: http://127.0.0.1:8000/docs
+
+### 3. Run Automated Tests
+```bash
+python -m pytest tests/test_scan2search_features.py tests/test_router_clear_and_jobs.py tests/test_doctrust_platform.py -v
 ```
 
-Then visit:
-- **Interactive UI Dashboard**: [http://localhost:8000](http://localhost:8000)
-- **Interactive API Documentation (Swagger)**: [http://localhost:8000/docs](http://localhost:8000/docs)
-
-### 3. Docker Deployment (PostgreSQL + API)
-
+### 4. Docker Setup (PostgreSQL + API)
 ```bash
 docker-compose up --build
 ```
 
 ---
 
-## 📡 API Endpoints Reference
+## 📡 Key API Endpoints
 
-| Method | Endpoint | Description |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| `POST` | `/api/v1/process` | Upload PDF/image and run full pipeline with reliability gating |
-| `GET` | `/api/v1/documents` | List all processed documents & summary metrics |
-| `GET` | `/api/v1/documents/{id}` | Get structured blocks, tables, KV pairs, and reliability report |
-| `GET` | `/api/v1/documents/{id}/export?format=json\|markdown\|csv` | Export document structured data |
-| `POST` | `/api/v1/search/hybrid` | Hybrid Search (FAISS dense + BM25 sparse + Reciprocal Rank Fusion) |
-| `POST` | `/api/v1/search/semantic` | Purely dense vector similarity search via FAISS |
-| `GET` | `/api/v1/health` | System status, database type, and index stats |
-
----
-
-## 🔎 Hybrid Search & Reciprocal Rank Fusion (RRF)
-
-Combines dense vector similarity (FAISS cosine distance) with sparse keyword matching (BM25) using reciprocal rank fusion:
-
-$$\text{RRF\_Score}(d) = \frac{\alpha}{60 + \text{rank}_{\text{dense}}(d)} + \frac{1 - \alpha}{60 + \text{rank}_{\text{sparse}}(d)}$$
-
-Where $\alpha \in [0.0, 1.0]$ is the configurable weight balancing semantic exploration vs exact keyword matching.
+| `POST` | `/api/v1/process` | Upload PDF, Image, CSV, or XLSX for clearing, extraction & indexing |
+| `POST` | `/api/v1/jobs/process` | Enqueue asynchronous document processing job (`202 QUEUED`) |
+| `GET` | `/api/v1/jobs/{job_id}` | Poll asynchronous job progress and completion link |
+| `GET` | `/api/v1/documents/{id}/clean-pdf` | Download searchable enhanced PDF |
+| `GET` | `/api/v1/documents/{id}/export?format=xlsx\|csv\|json\|markdown` | Export extracted fields, text & tables |
+| `POST` | `/api/v1/chat` | Plain-language, tenant-isolated Q&A + deterministic ledger math |
+| `GET` | `/api/v1/reconcile/overview` | Vendor balances, PO↔Invoice↔Receipt links & duplicate/mismatch alerts |
+| `GET` | `/api/v1/reconcile/export` | Export 3-sheet Cross-Document Reconciliation Excel report |
+| `POST` | `/api/v1/compare` | Side-by-side diff across two document versions |
+| `POST` | `/api/v1/documents/{id}/redact` | Irreversibly mask PII pixels and scrub text/search index |
+| `GET` | `/api/v1/providers` | Inspect configured local and external OCR provider adapters |
+| `GET` | `/api/v1/health` | Health check, active OCR backend & FAISS index count |
