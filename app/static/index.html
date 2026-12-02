@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doc Trust AI · Secure Document Restoration</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261202_scan2search_v11">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #eef2f7 !important;
+      --bg-surface: #ffffff !important;
+      --bg-card: #ffffff !important;
+      --bg-card-hover: #f8fafc !important;
+      --border: #cbd5e1 !important;
+      --border-subtle: #e2e8f0 !important;
+      --text-primary: #0f172a !important;
+      --text-secondary: #334155 !important;
+      --text-muted: #475569 !important;
+      --primary: #1d4ed8 !important;
+      --primary-hover: #1e40af !important;
+    }
+    html, body {
+      background-color: #eef2f7 !important;
+      background-image: radial-gradient(circle at 20% 0%, #e0ecff 0%, #eef2f7 45%, #f8fafc 100%) !important;
+      color: #0f172a !important;
+    }
+    .app-header {
+      background: #0f172a !important;
+      border-bottom: 1px solid #1e293b !important;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14) !important;
+      padding: 14px 28px !important;
+    }
+    .app-header h1 {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      background: none !important;
+    }
+    .app-header .subtitle {
+      color: #94a3b8 !important;
+    }
+    .app-header #btn-open-auth {
+      background: #1e293b !important;
+      color: #f8fafc !important;
+      border: 1px solid #334155 !important;
+    }
+    .app-header #btn-open-auth:hover {
+      background: #334155 !important;
+    }
+    .nav-screens-bar {
+      background-color: #ffffff !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    }
+    .card, .upload-card, .doc-list-card, .clean-doc-card, .data-tabs-card {
+      background-color: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+      border-radius: 16px !important;
+    }
+    .nav-screens-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-screen-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .nav-screen-btn:hover { background: #eff6ff; color: #1d4ed8; }
+    .nav-screen-btn.active { background: #1d4ed8; color: #ffffff; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.30); }
+    .screen-view { display: none; }
+    .screen-view.active { display: block; }
+    .screen-container { max-width: 1200px; margin: 28px auto; padding: 0 24px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; width: 100%; max-width: 480px; padding: 24px; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25); max-height: 90vh; overflow-y: auto; }
+    .source-highlight-box { position: absolute; border: 3px solid #f59e0b; background: rgba(251, 191, 36, 0.28); border-radius: 4px; pointer-events: none; z-index: 20; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25); transition: all 0.2s ease; }
+    .clean-img-frame { position: relative; }
+    .review-badge-flag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 9999px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .review-badge-ok { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 9999px; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  </style>
+</head>
+<body class="light-theme">
+  <!-- Top Header Bar -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="logo-area">
+        <div class="logo-icon">📄✨</div>
+        <div>
+          <h1>Doc Trust AI</h1>
+          <p class="subtitle">Document Restoration, Extraction &amp; Intelligent Search</p>
+        </div>
+      </div>
+      <div class="header-badges" style="display:flex; gap:10px; align-items:center;">
+        <span id="hdr-quota-badge" style="display:none;">0 / 30 pgs</span>
+        <span class="header-badge badge-live" id="system-status" style="font-size:12px;">
+          <span class="live-dot"></span> Ready
+        </span>
+        <button class="btn btn-outline" id="btn-open-auth" style="font-size:12px; padding:7px 14px; font-weight:700; border-radius:9999px;">
+          👤 Account
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Navigation (Core Customer Workflows Only) -->
+  <nav class="nav-screens-bar">
+    <div class="nav-screens-content" id="main-nav-pills">
+      <button class="nav-screen-btn active" data-screen="screen-workspace">📄 Restore &amp; Extract</button>
+      <button class="nav-screen-btn" data-screen="screen-chat">💬 Document Chat</button>
+      <button class="nav-screen-btn" data-screen="screen-compare">⚖️ Reconcile &amp; Compare</button>
+      <button class="nav-screen-btn" data-screen="screen-privacy" style="display:none;">Privacy</button>
+      <button class="nav-screen-btn" data-screen="screen-billing" style="display:none;">Billing</button>
+      <button class="nav-screen-btn" data-screen="screen-admin" style="display:none;">Admin</button>
+    </div>
+  </nav>
+
+  <!-- SCREEN 1: WORKSPACE (Clean Input -> Output + Single Comparison) -->
+  <div class="screen-view active" id="screen-workspace">
+    <main class="ilp-workspace-container">
+
+      <!-- STAGE 1: CLEAN INPUT SPACE -->
+      <section id="workspace-input-stage" class="ilp-input-stage">
+        <div class="ilp-hero">
+          <h2 class="ilp-hero-title">Restore, Clean &amp; Extract PDFs</h2>
+          <p class="ilp-hero-sub">Upload blurry scans, broken PDFs, or images to get crisp searchable PDFs, clean Excel tables, and searchable text.</p>
+        </div>
+
+        <div class="ilp-upload-shell card">
+          <div class="ilp-drop-zone" id="drop-zone">
+            <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg,.tiff,.bmp,.webp,.csv,.xlsx" multiple hidden>
+            <div class="ilp-drop-inner">
+              <div class="ilp-upload-badge-icon">📄✨</div>
+              <button type="button" class="ilp-select-btn" tabindex="-1">Select PDF, Image or Sheet</button>
+              <p class="ilp-drop-caption">or drag &amp; drop PDF, PNG/JPG, CSV, or XLSX files (up to 10 files)</p>
+            </div>
+          </div>
+
+          <div class="selected-file-info ilp-selected-bar" id="selected-file-info" style="display: none;">
+            <span class="file-icon">📄</span>
+            <span id="file-name-display" class="file-name">sample.pdf</span>
+            <button class="btn-clear" id="btn-clear-file" title="Clear selection">✕</button>
+          </div>
+
+          <details style="margin-top:16px; margin-bottom:16px; border:1px solid #f1f5f9; border-radius:10px; padding:8px 14px; background:#f8fafc;">
+            <summary style="cursor:pointer; font-size:12px; font-weight:700; color:#4b5563;">⚙️ Processing &amp; Privacy Options</summary>
+            <div class="ilp-options-row" style="margin-top:12px; padding-top:12px;">
+              <div class="ilp-option-item">
+                <label for="retention-mode-select">Privacy Retention</label>
+                <select id="retention-mode-select">
+                  <option value="standard">Standard (30 Days · Private)</option>
+                  <option value="temporary">Temporary (Auto-delete 24h)</option>
+                </select>
+              </div>
+              <div class="ilp-option-item">
+                <div class="ilp-option-label-flex">
+                  <label for="rel-threshold">Quality Threshold</label>
+                  <span class="threshold-badge" id="threshold-val">0.75</span>
+                </div>
+                <input type="range" id="rel-threshold" min="0.5" max="0.95" step="0.05" value="0.75" class="custom-slider">
+              </div>
+            </div>
+            <label class="ilp-consent-row" style="margin:12px 0 4px;">
+              <input type="checkbox" id="chk-upload-consent" checked>
+              <span>Process privately in my isolated workspace.</span>
+            </label>
+          </details>
+
+          <button class="btn btn-primary ilp-cta-btn" id="btn-process">
+            Process Document
+          </button>
+
+          <div class="progress-wrap" id="progress-wrap" style="display: none; margin-top: 18px;">
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+            <p class="progress-status" id="progress-status">Restoring clarity &amp; extracting data...</p>
+          </div>
+        </div>
+
+        <!-- Clean Sample Chips -->
+        <div class="ilp-samples-box">
+          <span class="ilp-samples-label">Try with a sample:</span>
+          <div class="ilp-sample-pills" id="sample-pills">
+            <button class="sample-btn sample-invoice" data-sample="sample_invoice.pdf">🧾 Invoice</button>
+            <button class="sample-btn sample-medical" data-sample="sample_medical_report.pdf">🏥 Medical Lab</button>
+            <button class="sample-btn sample-financial" data-sample="sample_financial_statement.pdf">📊 Financial Sheet</button>
+            <button class="sample-btn sample-receipt" data-sample="sample_scanned_receipt_noisy.png">☕ Noisy Receipt</button>
+            <button class="sample-btn sample-welfare" data-sample="sample_welfare_scheme.pdf">🏛️ Blurry Form</button>
+          </div>
+        </div>
+
+        <!-- Hidden Recent Documents Container (kept for selector sync, hidden from clean UI) -->
+        <div class="ilp-recent-card card" style="display: none;">
+          <div class="ilp-recent-header">
+            <h3>Recent Documents</h3>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button class="btn btn-outline" id="btn-batch-xlsx" title="Export selected documents to Excel" style="font-size:12px; padding:6px 12px;">📊 Export Selected (.xlsx)</button>
+              <button class="btn-icon" id="btn-refresh-docs" title="Refresh List">🔄</button>
+            </div>
+          </div>
+          <div class="doc-list ilp-doc-grid" id="doc-list">
+            <div class="empty-hint">No documents processed yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 2: CLEAN OUTPUT SPACE & SINGLE COMPARISON STATE -->
+      <section id="document-active-view" class="ilp-output-stage" style="display: none;">
+
+        <!-- Top Output Action Bar with Download Dropdown -->
+        <div class="ilp-output-topbar card">
+          <div class="ilp-topbar-left">
+            <button class="btn btn-outline ilp-back-btn" id="btn-back-to-input">← Upload Another</button>
+            <div class="ilp-doc-meta-inline">
+              <h2 id="clean-doc-title" class="ilp-doc-title">Restored Document</h2>
+              <div class="ilp-status-pills">
+                <span class="metric-value badge-reliable" id="m-status">RELIABLE</span>
+                <span class="ilp-meta-chip"><strong id="m-reliability">84.2%</strong> Quality</span>
+                <span class="ilp-meta-chip"><strong id="m-pages">1</strong> Page(s)</span>
+                <span id="m-workflow-status" style="display:none;">NEEDS_REVIEW</span>
+                <span id="m-latency" style="display:none;">0 ms</span>
+                <span id="badge-scripts-lang" style="display:none;">LATIN</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ilp-topbar-actions">
+            <!-- Download Formats Dropdown Menu -->
+            <div class="ilp-dropdown" id="download-dropdown-wrap">
+              <button class="btn ilp-download-btn" id="btn-download-dropdown" type="button" aria-haspopup="true" aria-expanded="false">
+                📥 Download ▾
+              </button>
+              <div class="ilp-dropdown-menu" id="download-dropdown-menu" role="menu">
+                <button class="ilp-dropdown-item" id="btn-quick-download-clean-pdf" type="button">
+                  <span class="dd-icon">📄</span>
+                  <div>
+                    <div class="dd-title">Searchable Clean PDF</div>
+                    <div class="dd-desc">Enhanced &amp; de-blurred with selectable text</div>
+                  </div>
+                </button>
+                <button class="ilp-dropdown-item" id="btn-open-clean-pdf" type="button">
+                  <span class="dd-icon">👁️</span>
+                  <div>
+                    <div class="dd-title">Preview PDF in New Tab</div>
+                    <div class="dd-desc">Inspect restored PDF directly in browser</div>
+                  </div>
+                </button>
+                <div class="ilp-dropdown-divider"></div>
+                <button class="ilp-dropdown-item" id="btn-export-xlsx" type="button">
+                  <span class="dd-icon">📊</span>
+                  <div>
+                    <div class="dd-title">Excel Workbook (.xlsx)</div>
+                    <div class="dd-desc">Structured tables &amp; extracted fields</div>
+                  </div>
+                </button>
+                <button class="ilp-dropdown-item" id="btn-export-csv" type="button">
+                  <span class="dd-icon">📑</span>
+                  <div>
+                    <div class="dd-title">CSV Spreadsheet (.csv)</div>
+                    <div class="dd-desc">Comma-separated extracted rows</div>
+                  </div>
+                </button>
+                <button class="ilp-dropdown-item" id="btn-export-json" type="button">
+                  <span class="dd-icon">🔗</span>
+                  <div>
+                    <div class="dd-title">Structured JSON (.json)</div>
+                    <div class="dd-desc">Full API schema with coordinates</div>
+                  </div>
+                </button>
+                <button class="ilp-dropdown-item" id="btn-export-md" type="button">
+                  <span class="dd-icon">📝</span>
+                  <div>
+                    <div class="dd-title">Markdown Report (.md)</div>
+                    <div class="dd-desc">Clean readable plain-text summary</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <button class="btn btn-outline ilp-btn-danger" id="btn-open-redact" title="Mask sensitive PII on document">🛡️ Redact PII</button>
+            <button class="btn btn-outline ilp-btn-muted" id="btn-delete-current" title="Permanently delete document">🗑️ Delete</button>
+          </div>
+        </div>
+
+        <!-- Single Comparison State Card -->
+        <section class="card ilp-comparison-card" id="clean-doc-container">
+          <div class="ilp-compare-toolbar">
+            <div class="clean-mode-pills">
+              <button class="mode-pill active" id="btn-mode-split">⚖️ Compare Before / After</button>
+              <button class="mode-pill" id="btn-mode-slider">⚡ Interactive Slider</button>
+              <button class="mode-pill" id="btn-mode-clean">✨ Clean Output</button>
+              <button class="mode-pill" id="btn-mode-original">👁️ Original</button>
+            </div>
+
+            <div class="ilp-toolbar-right">
+              <div class="preset-buttons" id="preset-buttons">
+                <button class="preset-pill active" data-preset="magic">⚡ Ultra-Clean</button>
+                <button class="preset-pill" data-preset="extreme">🔬 Extreme De-Blur</button>
+                <button class="preset-pill" data-preset="color">🎨 Preserve Color</button>
+              </div>
+              <div class="clean-zoom-group">
+                <button class="btn-clean-zoom" id="btn-clean-zoom-out">−</button>
+                <span id="clean-zoom-label">100%</span>
+                <button class="btn-clean-zoom" id="btn-clean-zoom-in">+</button>
+                <button class="btn-clean-zoom" id="btn-clean-zoom-fit">Fit</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ilp-clarity-strip" style="display: none;">
+            <span>📈 Sharpness: <strong id="stat-blur-val">—</strong></span>
+            <span>📄 Background: <strong id="stat-contrast-val">—</strong></span>
+            <span>📐 Alignment: <strong id="stat-skew-val">0.0° Leveled</strong></span>
+          </div>
+
+          <div class="clean-viewer-wrapper ilp-viewer-canvas" id="clean-viewer-wrapper">
+            <div class="clean-single-viewport" id="clean-single-viewport" style="display: none;">
+              <div class="clean-img-frame" id="clean-img-frame">
+                <img id="clean-restored-img" class="clean-page-img" src="" alt="Restored Clean Document">
+                <img id="clean-original-img" class="clean-page-img" src="" alt="Original Blurry Document" style="display: none;">
+                <div id="source-highlight-overlay" class="source-highlight-box" style="display: none;"></div>
+              </div>
+            </div>
+
+            <div class="clean-slider-viewport" id="clean-slider-viewport" style="display: none;">
+              <div class="ba-slider-container" id="ba-slider-container">
+                <img id="ba-clean-img" class="ba-img ba-clean" src="" alt="Clean Document">
+                <div class="ba-orig-layer" id="ba-orig-layer">
+                  <img id="ba-orig-img" class="ba-img ba-orig" src="" alt="Original Blurry Document">
+                </div>
+                <div class="ba-divider" id="ba-divider"><div class="ba-handle">⇄</div></div>
+                <div class="ba-label ba-label-left">Original Input</div>
+                <div class="ba-label ba-label-right">Restored Output</div>
+              </div>
+            </div>
+
+            <div class="clean-split-viewport" id="clean-split-viewport">
+              <div class="split-col split-left">
+                <div class="split-label split-label-blur">👁️ Input Scan (Before)</div>
+                <div class="split-img-frame" style="position:relative;">
+                  <img id="split-original-img" class="split-page-img" src="" alt="Original Scan">
+                  <div id="split-highlight-overlay" class="source-highlight-box" style="display: none;"></div>
+                </div>
+              </div>
+              <div class="split-col split-right">
+                <div class="split-label split-label-clean">✨ Restored Output (After)</div>
+                <div class="split-img-frame">
+                  <img id="split-clean-img" class="split-page-img" src="" alt="Clean Restored Document">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="clean-page-nav-bar" id="clean-page-nav-bar" style="display: none;">
+            <button class="btn-page" id="btn-clean-prev-page" disabled>◀ Prev Page</button>
+            <span id="clean-page-indicator">Page 1 of 1</span>
+            <button class="btn-page" id="btn-clean-next-page" disabled>Next Page ▶</button>
+          </div>
+        </section>
+
+        <!-- Extracted Data Card (Only Useful Customer Content) -->
+        <section class="card data-tabs-card ilp-data-card">
+          <div class="ilp-review-bar">
+            <div>
+              <strong style="font-size:15px; color:#111827;">Extracted Content</strong>
+              <span style="font-size:13px; color:#6b7280; margin-left:8px;">Click any line or field to highlight its location above.</span>
+            </div>
+            <div style="display:none;">
+              <button id="btn-wf-review"></button>
+              <button id="btn-wf-approve"></button>
+              <button id="btn-wf-reject"></button>
+            </div>
+          </div>
+
+          <div class="sub-tab-bar" id="sub-tabs">
+            <button class="sub-tab active" data-sub="sub-overview">📝 Extracted Text (<span id="badge-block-count">0</span>)</button>
+            <button class="sub-tab" data-sub="sub-kvs">🔍 Key Fields (<span id="badge-kv-count">0</span>)</button>
+            <button class="sub-tab" data-sub="sub-tables">📋 Tables (<span id="badge-table-count">0</span>)</button>
+            <button class="sub-tab" data-sub="sub-reliability" style="display:none;">Quality Index</button>
+          </div>
+
+          <div class="sub-pane active" id="sub-overview">
+            <div id="overview-summary-grid" style="display:none;"></div>
+            <div class="search-filter-bar">
+              <input type="text" id="blocks-filter-input" class="filter-input" placeholder="Search extracted text lines in this document...">
+            </div>
+            <div id="blocks-container" style="display:flex; flex-direction:column; gap:8px; max-height: 360px; overflow-y: auto;">
+              <div class="empty-hint">No text extracted yet.</div>
+            </div>
+          </div>
+
+          <div class="sub-pane" id="sub-kvs">
+            <div class="search-filter-bar">
+              <input type="text" id="kv-filter-input" class="filter-input" placeholder="Search fields (e.g., vendor, invoice, date, total)...">
+            </div>
+            <div id="kv-container" class="kv-grid">
+              <div class="empty-hint">No key-value fields extracted yet.</div>
+            </div>
+          </div>
+
+          <div class="sub-pane" id="sub-tables">
+            <div class="search-filter-bar">
+              <input type="text" id="table-filter-input" class="filter-input" placeholder="Filter rows in extracted tables...">
+            </div>
+            <div id="tables-container" class="tables-container">
+              <div class="empty-hint">No tables extracted yet.</div>
+            </div>
+          </div>
+
+          <div class="sub-pane" id="sub-reliability">
+            <div class="reliability-details" id="reliability-details">
+              <div class="gauge-header">
+                <div>
+                  <h4>🎯 Multi-Factor Quality Index</h4>
+                  <p class="gauge-sub">Composite quality score across optical clarity, OCR confidence, structure, and field completeness.</p>
+                </div>
+                <div class="overall-score-pill" id="overall-score-badge">
+                  <span id="score-val">0.92</span>
+                  <span class="score-status" id="score-status-text">RELIABLE</span>
+                </div>
+              </div>
+              <div class="factors-grid">
+                <div class="factor-item"><div class="factor-header"><span>OCR Confidence (S_ocr) <span class="wt-tag">35%</span></span><span class="factor-score" id="f-ocr">0.95</span></div><div class="factor-bar"><div class="factor-bar-fill" id="fb-ocr" style="width: 95%;"></div></div></div>
+                <div class="factor-item"><div class="factor-header"><span>Table Integrity (S_table) <span class="wt-tag">20%</span></span><span class="factor-score" id="f-table">0.90</span></div><div class="factor-bar"><div class="factor-bar-fill" id="fb-table" style="width: 90%;"></div></div></div>
+                <div class="factor-item"><div class="factor-header"><span>Layout Monotonicity (S_layout) <span class="wt-tag">15%</span></span><span class="factor-score" id="f-layout">1.00</span></div><div class="factor-bar"><div class="factor-bar-fill" id="fb-layout" style="width: 100%;"></div></div></div>
+                <div class="factor-item"><div class="factor-header"><span>Visual Clarity (S_visual) <span class="wt-tag">15%</span></span><span class="factor-score" id="f-visual">0.88</span></div><div class="factor-bar"><div class="factor-bar-fill" id="fb-visual" style="width: 88%;"></div></div></div>
+                <div class="factor-item"><div class="factor-header"><span>Field Completeness (S_kv) <span class="wt-tag">15%</span></span><span class="factor-score" id="f-kv">0.92</span></div><div class="factor-bar"><div class="factor-bar-fill" id="fb-kv" style="width: 92%;"></div></div></div>
+              </div>
+              <div style="margin-top: 18px; border-top: 1px solid var(--border); padding-top: 12px;">
+                <h5 style="margin: 0 0 8px 0; font-size: 13px; color: var(--text-secondary);">🔍 Diagnostics:</h5>
+                <div id="uncertainty-alerts"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- SCREEN 2: AI DOCUMENT CHAT (SIMPLE PLAIN-LANGUAGE Q&A) -->
+  <div class="screen-view" id="screen-chat">
+    <div class="screen-container" style="max-width:960px;">
+      <div class="card ilp-chat-card">
+        <div class="ilp-chat-header">
+          <div>
+            <h2 style="margin-bottom:4px;">💬 Chat With Your Document</h2>
+            <p style="font-size:13px; color:#6b7280;">Ask anything in simple everyday words. Answers come only from your authorised workspace files with exact page proof.</p>
+          </div>
+          <button class="btn btn-outline" id="btn-clear-chat" style="font-size:12px; padding:6px 12px;">🗑️ Clear Chat</button>
+        </div>
+
+        <div class="ilp-chat-controls">
+          <select id="chat-doc-scope" class="ilp-chat-select">
+            <option value="">All Accessible Workspace Documents</option>
+          </select>
+          <div class="ilp-chat-chips" id="chat-prompt-chips">
+            <button type="button" class="chat-chip" data-q="Summarize this document in simple words">✨ Summarize simply</button>
+            <button type="button" class="chat-chip" data-q="Who is this document about and what are the main details?">👤 Who &amp; key details?</button>
+            <button type="button" class="chat-chip" data-q="How much is the total or income amount?">💰 Amounts &amp; totals?</button>
+            <button type="button" class="chat-chip" data-q="What items or rows are in the table?">📋 Main table items?</button>
+            <button type="button" class="chat-chip" data-q="Check duplicates and vendor balances">🔍 Duplicates &amp; balances</button>
+          </div>
+        </div>
+
+        <div id="chat-response-box" class="ilp-chat-thread">
+          <div class="chat-msg chat-msg-bot">
+            <div class="chat-bubble chat-bubble-bot">
+              👋 Ask a simple question below or click one of the quick buttons above — I will reply in clear, everyday language backed by your document!
+            </div>
+          </div>
+        </div>
+
+        <div class="ilp-chat-inputbar">
+          <input type="text" id="chat-query-input" placeholder="Ask in simple words (e.g., What is this document about? How much is the total?)" style="flex:1; padding:12px 16px; border-radius:12px; border:1px solid #d1d5db; font-size:14px;">
+          <button class="btn btn-primary" id="btn-ask-chat" style="padding:12px 24px; border-radius:12px; font-weight:700;">Send ➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: CROSS-DOCUMENT RECONCILIATION & VERSION COMPARISON -->
+  <div class="screen-view" id="screen-compare">
+    <div class="screen-container" style="display:flex; flex-direction:column; gap:24px;">
+      <!-- Cross-Document Ledger, PO Matching & Duplicate Alerts -->
+      <div class="card" style="padding:28px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="margin-bottom:4px;">🔗 Cross-Document Reconciliation &amp; Vendor Ledger</h2>
+            <p style="font-size:13px; color:#475569;">Automatically links POs, Invoices, and Receipts, calculates vendor balances, and flags possible duplicates or arithmetic mismatches.</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-outline" id="btn-refresh-reconcile" style="font-size:12px; padding:8px 14px;">🔄 Refresh</button>
+            <button class="btn btn-primary" id="btn-export-reconcile-xlsx" style="font-size:12px; padding:8px 16px;">📊 Export Ledger (.xlsx)</button>
+          </div>
+        </div>
+        <div id="reconcile-summary-box" style="margin-bottom:18px;"></div>
+        <div id="reconcile-exceptions-box" style="margin-bottom:18px;"></div>
+        <div id="reconcile-vendors-box" style="margin-bottom:18px; overflow-x:auto;"></div>
+        <div id="reconcile-links-box"></div>
+      </div>
+
+      <!-- Side-by-Side Document Diff -->
+      <div class="card" style="padding:28px;">
+        <h2 style="margin-bottom:6px;">⚖️ Side-by-Side Version Comparison</h2>
+        <p style="font-size:13px; color:#475569; margin-bottom:16px;">Compare two versions of an invoice, contract, or form to highlight added, removed, and changed values.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:18px;">
+          <div style="flex:1; min-width:220px;">
+            <label style="font-size:12px; font-weight:700;">Version A (Baseline):</label>
+            <select id="cmp-doc-a" style="width:100%; margin-top:4px; padding:9px; border-radius:8px; border:1px solid #cbd5e1;"></select>
+          </div>
+          <div style="flex:1; min-width:220px;">
+            <label style="font-size:12px; font-weight:700;">Version B (Updated):</label>
+            <select id="cmp-doc-b" style="width:100%; margin-top:4px; padding:9px; border-radius:8px; border:1px solid #cbd5e1;"></select>
+          </div>
+          <button class="btn btn-primary" id="btn-run-compare" style="padding:10px 20px;">Compare Versions</button>
+        </div>
+        <div id="compare-results-box">
+          <div class="empty-hint">Select two documents and click "Compare Versions".</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: PRIVACY & DATA CONTROL CENTRE -->
+  <div class="screen-view" id="screen-privacy">
+    <div class="screen-container">
+      <div class="card" style="padding:24px; margin-bottom:16px;">
+        <h2 style="margin-bottom:6px;">🔒 Privacy &amp; Data Control Centre (DPDP Act 2023 Ready)</h2>
+        <p style="font-size:13px; color:#475569; margin-bottom:14px;">Inspect what data is stored, retention expiry times, active login sessions, and permanently delete files + extracted fields + FAISS embeddings.</p>
+        <div id="privacy-notice-box" style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:12px; padding:14px; font-size:13px; color:#1e293b; margin-bottom:18px;"></div>
+        <h3 style="font-size:15px; margin-bottom:10px;">Stored Workspace Documents &amp; Lifecycle</h3>
+        <div id="privacy-docs-list"></div>
+        <h3 style="font-size:15px; margin:20px 0 10px;">Active Authentication Sessions</h3>
+        <div id="privacy-sessions-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: PLANS, USAGE & BILLING -->
+  <div class="screen-view" id="screen-billing">
+    <div class="screen-container">
+      <div class="card" style="padding:24px;">
+        <h2 style="margin-bottom:6px;">💳 Freemium Plans &amp; Usage Metering</h2>
+        <p style="font-size:13px; color:#64748b; margin-bottom:16px;">Quotas are enforced strictly on the backend. Pricing is configured locally with free simulation &amp; Razorpay-compatible webhook verification.</p>
+        <div id="billing-usage-banner" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:20px;"></div>
+        <div id="billing-plans-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: AUDIT & ADMIN CONSOLE -->
+  <div class="screen-view" id="screen-admin">
+    <div class="screen-container">
+      <div class="card" style="padding:24px;">
+        <h2 style="margin-bottom:6px;">🛡️ Security Audit Events &amp; Job Monitor</h2>
+        <p style="font-size:13px; color:#64748b; margin-bottom:16px;">Logs security &amp; workflow actions (logins, access denials, field corrections, redactions, deletions) without ever logging document text or secrets.</p>
+        <div id="admin-overview-cards" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:18px;"></div>
+        <div id="audit-events-table" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="auth-modal-title">Account &amp; Workspace Isolation</h3>
+        <button class="btn-clear" id="btn-close-auth">✕</button>
+      </div>
+      <div id="auth-logged-out-view">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button class="btn btn-primary" id="tab-login-mode" style="flex:1;">Sign In</button>
+          <button class="btn btn-outline" id="tab-register-mode" style="flex:1;">Create Account</button>
+        </div>
+        <div id="auth-register-fields" style="display:none; margin-bottom:10px;">
+          <input type="text" id="auth-fullname" placeholder="Full Name" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px;">
+          <input type="text" id="auth-orgname" placeholder="Organisation / Team Name" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;">
+        </div>
+        <input type="email" id="auth-email" placeholder="Work Email" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px;">
+        <input type="password" id="auth-password" placeholder="Password (min 6 chars)" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px;">
+        <input type="text" id="auth-mfa-code" placeholder="6-digit MFA code (if enabled)" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px;">
+        <button class="btn btn-primary btn-block" id="btn-submit-auth">Sign In</button>
+        <p id="auth-error-msg" style="color:#dc2626; font-size:12px; margin-top:8px;"></p>
+      </div>
+      <div id="auth-logged-in-view" style="display:none;">
+        <p id="auth-user-summary" style="font-size:13px; color:#334155; margin-bottom:12px;"></p>
+        <div id="mfa-setup-box" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px;">
+          <strong style="font-size:12px;">Optional 2FA (TOTP Authenticator)</strong>
+          <div id="mfa-secret-display" style="font-size:11px; color:#475569; margin:6px 0;"></div>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button class="btn btn-outline" id="btn-setup-mfa" style="font-size:12px;">Setup TOTP MFA</button>
+            <input type="text" id="input-enable-mfa" placeholder="Code" style="width:90px; padding:5px; border:1px solid #cbd5e1; border-radius:6px; display:none;">
+            <button class="btn btn-primary" id="btn-enable-mfa" style="font-size:12px; display:none;">Enable</button>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-block" id="btn-logout-auth" style="border-color:#dc2626; color:#b91c1c;">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PII REDACTION MODAL -->
+  <div class="modal-backdrop" id="redact-modal">
+    <div class="modal-card" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3>🛡️ Detect &amp; Irreversibly Redact Sensitive Data</h3>
+        <button class="btn-clear" id="btn-close-redact">✕</button>
+      </div>
+      <p style="font-size:12px; color:#64748b; margin-bottom:12px;">Selected items are permanently burned into page pixels AND scrubbed from extracted fields, PDF text layers, and search indexes.</p>
+      <div id="pii-findings-list" style="max-height:300px; overflow-y:auto; margin-bottom:14px;"></div>
+      <button class="btn btn-primary btn-block" id="btn-apply-redaction" style="background:#dc2626;">🔥 Apply Irreversible Redaction</button>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=20261202_scan2search_v11"></script>
+</body>
+</html>
