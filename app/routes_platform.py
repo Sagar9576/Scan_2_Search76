@@ -271,7 +271,7 @@ def build_platform_router(orchestrator, search_engine) -> APIRouter:
         secret = generate_totp_secret()
         user.mfa_secret = secret
         db.commit()
-        uri = f"otpauth://totp/DocTrustAI:{user.email}?secret={secret}&issuer=DocTrustAI"
+        uri = f"otpauth://totp/Scan2Search:{user.email}?secret={secret}&issuer=Scan2Search"
         return {"secret": secret, "otpauth_uri": uri}
 
     @router.post("/api/v1/auth/mfa/enable")
@@ -508,7 +508,7 @@ def build_platform_router(orchestrator, search_engine) -> APIRouter:
         return Response(
             content=xlsx_bytes,
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": 'attachment; filename="DocTrust_AI_Export.xlsx"'},
+            headers={"Content-Disposition": 'attachment; filename="Scan2Search_Export.xlsx"'},
         )
 
     # ----------------------------------------------------------
@@ -582,13 +582,13 @@ def build_platform_router(orchestrator, search_engine) -> APIRouter:
 
         return {
             "dpdp_notice": {
-                "controller": "Doc Trust AI Workspace",
+                "controller": "Scan2Search Workspace",
                 "purpose": "Document OCR restoration, structured field extraction, reliability verification, and private semantic retrieval.",
                 "ai_training_opt_in": False,
                 "ai_training_policy": "Customer documents are NEVER used for model training by default.",
                 "default_retention_days": settings.DEFAULT_RETENTION_DAYS,
                 "temporary_mode_hours": settings.TEMP_MODE_HOURS,
-                "grievance_contact": "privacy@doctrust-local.example (Update before public deployment)",
+                "grievance_contact": "privacy@scan2search-local.example (Update before public deployment)",
             },
             "stored_documents": [
                 {
@@ -849,7 +849,7 @@ def build_platform_router(orchestrator, search_engine) -> APIRouter:
         return Response(
             content=xlsx_bytes,
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": 'attachment; filename="DocTrust_Reconciliation_Report.xlsx"'},
+            headers={"Content-Disposition": 'attachment; filename="Scan2Search_Reconciliation_Report.xlsx"'},
         )
 
     @router.get("/api/v1/providers")

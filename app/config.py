@@ -16,7 +16,7 @@ EXPORT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def _load_or_create_local_secret() -> str:
-    env_secret = os.getenv("DOCTRUST_SECRET_KEY", "").strip()
+    env_secret = (os.getenv("SCAN2SEARCH_SECRET_KEY", "").strip() or os.getenv("DOCTRUST_SECRET_KEY", "").strip())
     if env_secret:
         return env_secret
     key_file = DATA_DIR / ".local_signing_key"
@@ -30,7 +30,7 @@ def _load_or_create_local_secret() -> str:
 
 
 class Settings:
-    APP_NAME: str = "Doc Trust AI"
+    APP_NAME: str = "Scan2Search"
     APP_VERSION: str = "2.0.0"
 
     BASE_DIR: Path = BASE_DIR

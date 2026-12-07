@@ -66,7 +66,7 @@ ensure_samples()
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
-    description="DocuSense: Smart Document Intelligence & Reliability Studio"
+    description="Scan2Search: Intelligent Document Restoration, Reconciliation & Grounded Search"
 )
 
 # Enable CORS
@@ -91,7 +91,7 @@ async def add_no_cache_headers(request: Request, call_next):
 orchestrator = PipelineOrchestrator()
 search_engine = HybridSearchEngine()
 
-# Mount Doc Trust AI platform routes (Auth, RAG Chat, Compare, Excel, Redaction, Privacy, Billing, Audit)
+# Mount Scan2Search platform routes (Auth, RAG Chat, Compare, Excel, Redaction, Privacy, Billing, Audit)
 app.include_router(build_platform_router(orchestrator, search_engine))
 
 # Mount static files for the modern interactive dashboard
@@ -916,7 +916,7 @@ def export_document(
         return Response(
             content=xlsx_bytes,
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": f'attachment; filename="DocTrust_{stem}.xlsx"'},
+            headers={"Content-Disposition": f'attachment; filename="Scan2Search_{stem}.xlsx"'},
         )
 
     elif format == "markdown":

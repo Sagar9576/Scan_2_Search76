@@ -1,9 +1,9 @@
-# Doc Trust AI — Manual Deployment & Operations Runbook
+# Scan2Search — Manual Deployment & Operations Runbook
 
 *(The application is configured locally with 100% free open-source dependencies and is NOT deployed automatically.)*
 
 ## 1. Local Execution (Free / CPU-Only)
-1. Copy `.env.example` to `.env` and set strong random values for `DOCTRUST_SECRET_KEY` and `RAZORPAY_WEBHOOK_SECRET`.
+1. Copy `.env.example` to `.env` and set strong random values for `SCAN2SEARCH_SECRET_KEY` and `RAZORPAY_WEBHOOK_SECRET`.
 2. Ensure Python 3.11+ dependencies are installed:
    `pip install -r requirements.txt`
 3. Start the FastAPI service:
@@ -12,7 +12,7 @@
    `python -m unittest discover -s tests -p "test_*.py" -v`
 
 ## 2. Manual Docker Deployment (PostgreSQL + FastAPI)
-1. Set `POSTGRES_PASSWORD` and `DOCTRUST_SECRET_KEY` in your host secret manager or `.env`.
+1. Set `POSTGRES_PASSWORD` and `SCAN2SEARCH_SECRET_KEY` in your host secret manager or `.env`.
 2. Build and start services behind an HTTPS/TLS reverse proxy (e.g., Caddy or Nginx):
    `docker compose up --build -d`
 3. Verify `/api/v1/health` returns HTTP 200.

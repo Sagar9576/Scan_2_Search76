@@ -1,4 +1,4 @@
-# Doc Trust AI — User Privacy Notice, Retention Draft & Processor Inventory (For Legal Review)
+# Scan2Search — User Privacy Notice, Retention Draft & Processor Inventory (For Legal Review)
 
 *Note: This draft is prepared for engineering alignment with India's Digital Personal Data Protection Act, 2023 (DPDP Act) and DPDP Rules, 2025. Obtain qualified legal review before public launch.*
 

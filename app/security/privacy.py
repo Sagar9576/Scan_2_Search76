@@ -164,7 +164,7 @@ def delete_document_completely(
     actor_id: str,
 ) -> Dict[str, Any]:
     """
-    Executes the 7-step Doc Trust AI deletion workflow:
+    Executes the 7-step Scan2Search deletion workflow:
     1-2. Marks document deletion-pending immediately blocking user access.
     3. Deletes original files, previews, generated clean PDFs, and temp files.
     4. Removes vector embeddings from FAISS & rebuilds BM25 index.

@@ -1,4 +1,4 @@
-# Doc Trust AI — Repository Audit, Architecture & Quality Boundaries
+# Scan2Search — Repository Audit, Architecture & Quality Boundaries
 
 ## 1. Architecture & Data Flow
 

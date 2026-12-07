@@ -2,13 +2,13 @@
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: doctrust
-      POSTGRES_USER: doctrust_app
+      POSTGRES_DB: scan2search
+      POSTGRES_USER: scan2search_app
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_only}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U doctrust_app -d doctrust"]
+      test: ["CMD-SHELL", "pg_isready -U scan2search_app -d scan2search"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -20,7 +20,7 @@
     env_file:
       - .env.example
     environment:
-      DATABASE_URL: postgresql://doctrust_app:${POSTGRES_PASSWORD:-change_me_local_only}@postgres:5432/doctrust
+      DATABASE_URL: postgresql://scan2search_app:${POSTGRES_PASSWORD:-change_me_local_only}@postgres:5432/scan2search
     volumes:
       - appdata:/app/data
     depends_on:

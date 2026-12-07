@@ -1,4 +1,4 @@
-﻿# 🛡️ Doc Trust AI — Intelligent Document Restoration, Reconciliation & Grounded Chat
+﻿# 🛡️ Scan2Search — Intelligent Document Restoration, Reconciliation & Grounded Chat
 
 An end-to-end, local-first document intelligence platform that restores blurry or degraded scans, extracts structured tables and key-value fields with source coordinates, reconciles Purchase Orders / Invoices / Receipts across vendors, flags duplicate or arithmetic exceptions for human review, and answers questions in simple everyday language with exact page citations.
 

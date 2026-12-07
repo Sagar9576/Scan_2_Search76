@@ -23,7 +23,7 @@ from app.pipeline.validator import DocumentValidator
 from app.pipeline.classifier import DocumentClassifier
 from app.pipeline.provider_adapter import ExtractionProviderRegistry
 
-logger = logging.getLogger("doctrust.pipeline")
+logger = logging.getLogger("scan2search.pipeline")
 
 from app.database.connection import SessionLocal
 from app.database.models import (

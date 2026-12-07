@@ -4,7 +4,7 @@ let selectedFiles = [];
 let cleanStudioZoom = 1.0;
 let currentCleanMode = "split";
 let isDraggingSlider = false;
-let authToken = localStorage.getItem("doctrust_token") || "";
+let authToken = localStorage.getItem("scan2search_token") || localStorage.getItem("doctrust_token") || "";
 let authState = { authenticated: false, user: null, organisation_id: "org_public_demo", role: "demo_guest", usage: null };
 let cachedDocsList = [];
 
@@ -70,6 +70,7 @@ async function refreshAuthMe() {
     if (!res.ok) {
       if (res.status === 401) {
         authToken = "";
+        localStorage.removeItem("scan2search_token");
         localStorage.removeItem("doctrust_token");
       }
       return;
@@ -163,7 +164,7 @@ function initAuthControls() {
       if (!res.ok) throw new Error(data.detail || "Authentication failed.");
 
       authToken = data.access_token;
-      localStorage.setItem("doctrust_token", authToken);
+      localStorage.setItem("scan2search_token", authToken);
       await refreshAuthMe();
       await loadDocumentsList();
       modal.classList.remove("open");
@@ -176,6 +177,7 @@ function initAuthControls() {
   if (logoutBtn) logoutBtn.addEventListener("click", async () => {
     await apiFetch("/api/v1/auth/logout", { method: "POST" });
     authToken = "";
+    localStorage.removeItem("scan2search_token");
     localStorage.removeItem("doctrust_token");
     await refreshAuthMe();
     await loadDocumentsList();
@@ -1410,7 +1412,7 @@ async function exportBatchSelectedXlsx() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "DocTrust_AI_Batch_Export.xlsx";
+  a.download = "Scan2Search_Batch_Export.xlsx";
   a.click();
   URL.revokeObjectURL(url);
 }
